@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TRAFFIX — Enforcement Analytics | eChallan Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --gov-blue: #1976d2;
+    --gov-dark-blue: #0d47a1;
+    --gov-light-blue: #e3f2fd;
+    --gov-orange: #ff9800;
+    --gov-dark-orange: #f57c00;
+    --gov-red: #d32f2f;
+    --gov-green: #2e7d32;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'Roboto Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: #ffffff;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e0e0e0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .gov-branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .emblem-svg { width: 36px; height: 40px; }
+  .gov-titles { border-left: 2px solid #ddd; padding-left: 10px; }
+  .gov-main-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #1a1a1a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .admin-tag {
+    background: #e3f2fd;
+    color: var(--gov-blue);
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #90caf9;
+  }
+  .gov-sub-title { font-size: 0.74rem; color: var(--gov-blue); font-weight: 600; }
+
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    background: #ffffff;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover {
+    border-color: var(--gov-blue);
+    color: var(--gov-blue);
+    background: var(--gov-light-blue);
+  }
+  .nav-btn.active {
+    background: var(--gov-blue);
+    color: #ffffff;
+    border-color: var(--gov-blue);
+  }
+
+  .refresh-btn {
+    padding: 6px 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover {
+    border-color: var(--gov-blue);
+    color: var(--gov-blue);
+  }
+
+  /* ── PAGE LAYOUT ── */
+  .page { padding: 24px; max-width: 1560px; margin: 0 auto; }
+
+  .page-title-wrap {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .page-subtitle {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    border-top: 3px solid var(--kpi-color, var(--gov-blue));
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .kpi-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── CHART GRID ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1024px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-grid-bottom {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1024px) { .chart-grid-bottom { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .chart-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-title-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gov-blue);
+  }
+  .chart-wrap {
+    position: relative;
+    height: 230px;
+  }
+
+  /* ── TABLE: TOP OFFENDERS ── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-header h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  thead th {
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 10px 16px;
+    font-size: 0.84rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #f8fafc; }
+
+  .plate-cell {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.5px;
+  }
+  .fine-cell {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .badge-sm {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .badge-danger  { background: #ffebee; color: var(--gov-red); border: 1px solid #ffcdd2; }
+  .badge-warning { background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; }
+  .badge-info    { background: #e3f2fd; color: var(--gov-blue); border: 1px solid #bbdefb; }
+
+  .loading-bar {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+    background: #e2e8f0; z-index: 9999; overflow: hidden;
+  }
+  .loading-bar::after {
+    content: ''; position: absolute; top: 0; left: -40%;
+    width: 40%; height: 100%; background: var(--gov-blue);
+    animation: loadSlide 1s ease infinite;
+  }
+  @keyframes loadSlide { from { left: -40%; } to { left: 100%; } }
+  .loading-bar.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="loading-bar" id="loading-bar"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="gov-branding">
+    <svg class="emblem-svg" viewBox="0 0 60 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 4C24 4 19 8 19 14C19 18 21 21 24 23C21 24 17 27 16 31C14 36 17 41 21 44C20 46 19 49 20 52H40C41 49 40 46 39 44C43 41 46 36 44 31C43 27 39 24 36 23C39 21 41 18 41 14C41 8 36 4 30 4Z" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+      <circle cx="30" cy="14" r="4" fill="#d97706"/>
+      <path d="M22 55H38V59H22V55Z" fill="#b45309"/>
+      <path d="M16 61H44V65H16V61Z" fill="#78350f"/>
+    </svg>
+    <div class="gov-titles">
+      <div class="gov-main-title">
+        TRAFFIX
+        <span class="admin-tag">ANALYTICS</span>
+      </div>
+      <div class="gov-sub-title">National Traffic Enforcement Intelligence & Audit</div>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <a href="/"          class="nav-btn">Dashboard</a>
+    <a href="/analytics" class="nav-btn active">Analytics</a>
+    <a href="/export"    class="nav-btn">⬇ Export CSV</a>
+    <a href="/citizen"   class="nav-btn" target="_blank">🌐 Citizen Portal</a>
+    <a href="/logout"    class="nav-btn" style="color:var(--gov-red);border-color:#ffcdd2;">🔓 Logout</a>
+  </div>
+
+  <button class="refresh-btn" onclick="loadAll()">
+    🔄 Refresh Data
+  </button>
+</header>
+
+<!-- PAGE -->
+<div class="page">
+
+  <div class="page-title-wrap">
+    <div>
+      <h1 class="page-title">📊 Traffic Enforcement Metrics & Trends</h1>
+      <p class="page-subtitle">Real-time analytical breakdown of detections, compliance rate, and statutory revenues</p>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--kpi-color: var(--gov-blue)">
+      <div class="kpi-label">Total Violations</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">All-time detections</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color: var(--gov-orange)">
+      <div class="kpi-label">Fines Generated</div>
+      <div class="kpi-value" id="kpi-fines">—</div>
+      <div class="kpi-sub">Total billed amount</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color: var(--gov-green)">
+      <div class="kpi-label">Fines Collected</div>
+      <div class="kpi-value" id="kpi-paid-fines">—</div>
+      <div class="kpi-sub" id="kpi-paid-pct">—% cleared</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color: var(--gov-red)">
+      <div class="kpi-label">No Helmet</div>
+      <div class="kpi-value" id="kpi-helmet">—</div>
+      <div class="kpi-sub">Section 129 MV Act</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color: var(--gov-dark-orange)">
+      <div class="kpi-label">Triple Riding</div>
+      <div class="kpi-value" id="kpi-triple">—</div>
+      <div class="kpi-sub">Section 128 MV Act</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color: #7b1fa2">
+      <div class="kpi-label">Wrong Way</div>
+      <div class="kpi-value" id="kpi-wrong">—</div>
+      <div class="kpi-sub">Section 184 MV Act</div>
+    </div>
+  </div>
+
+  <!-- CHART ROW 1 -->
+  <div class="chart-grid">
+    <!-- Violations by Type (Donut) -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="chart-title-dot"></span>
+        Violation Breakdown
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-donut"></canvas>
+      </div>
+    </div>
+
+    <!-- Violations per Day (Bar) -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="chart-title-dot"></span>
+        Daily Violations — Last 7 Days
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-daily"></canvas>
+      </div>
+    </div>
+
+    <!-- Violations by Hour (Bar) -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="chart-title-dot"></span>
+        Hourly Detection Distribution
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-hourly"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART ROW 2 -->
+  <div class="chart-grid-bottom">
+    <!-- Fine Trend (Line) -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="chart-title-dot"></span>
+        Statutory Fine Generation Trend (₹)
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-fines"></canvas>
+      </div>
+    </div>
+
+    <!-- Payment Clearance Status (Donut) -->
+    <div class="chart-card">
+      <div class="chart-title">
+        <span class="chart-title-dot"></span>
+        Challan Clearance Status
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart-payment"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: TOP OFFENDERS TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>🚗 Habitual & Repeat Offenders Registry</h3>
+      <span style="font-size:0.78rem; color:var(--muted)">Ranked by violation frequency</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Registration Plate</th>
+            <th>Registered Owner</th>
+            <th>Count</th>
+            <th>Recorded Offences</th>
+            <th>Cumulative Penalty</th>
+            <th>Severity Class</th>
+          </tr>
+        </thead>
+        <tbody id="offenders-table">
+          <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--muted)">Loading offenders data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const charts = {};
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+async function loadAll() {
+  const bar = document.getElementById('loading-bar');
+  bar.classList.remove('hidden');
+  try {
+    const res = await fetch('/api/analytics');
+    if (res.status === 401) { window.location.href = '/login'; return; }
+    const data = await res.json();
+
+    renderKPIs(data);
+    renderDonut(data.stats);
+    renderDaily(data.daily || []);
+    renderHourly(data.hourly || []);
+    renderFines(data.daily_fines || []);
+    renderPayment(data.stats);
+    renderOffenders(data.top_offenders || []);
+  } catch(e) {
+    console.error('[Analytics Error]', e);
+  } finally {
+    bar.classList.add('hidden');
+  }
+}
+
+function renderKPIs(data) {
+  const s = data.stats || {};
+  document.getElementById('kpi-total').textContent      = (s.total || 0).toLocaleString('en-IN');
+  document.getElementById('kpi-fines').textContent      = '₹' + (s.total_fines || 0).toLocaleString('en-IN');
+  document.getElementById('kpi-paid-fines').textContent = '₹' + (s.paid_fines || 0).toLocaleString('en-IN');
+  document.getElementById('kpi-helmet').textContent     = (s.no_helmet || 0).toLocaleString('en-IN');
+  document.getElementById('kpi-triple').textContent     = (s.triple_riding || 0).toLocaleString('en-IN');
+  document.getElementById('kpi-wrong').textContent      = (s.wrong_way || 0).toLocaleString('en-IN');
+
+  const pct = s.total_fines > 0 ? Math.round((s.paid_fines / s.total_fines) * 100) : 0;
+  document.getElementById('kpi-paid-pct').textContent  = pct + '% payment compliance';
+}
+
+function renderDonut(stats) {
+  destroyChart('donut');
+  const helmet = stats.no_helmet || 0;
+  const triple = stats.triple_riding || 0;
+  const wrong  = stats.wrong_way || 0;
+
+  charts.donut = new Chart(document.getElementById('chart-donut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['No Helmet', 'Triple Riding', 'Wrong Way'],
+      datasets: [{
+        data: [helmet, triple, wrong],
+        backgroundColor: ['#d32f2f', '#f57c00', '#7b1fa2'],
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#334155', padding: 14, font: { size: 11, family: 'Inter' }, boxWidth: 10 }
+        },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#e2e8f0',
+          borderWidth: 1,
+          titleColor: '#0f172a',
+          bodyColor: '#334155',
+          padding: 10,
+          boxPadding: 4,
+          callbacks: { label: ctx => ` ${ctx.parsed} violations` }
+        }
+      }
+    }
+  });
+}
+
+function renderDaily(daily) {
+  destroyChart('daily');
+  charts.daily = new Chart(document.getElementById('chart-daily'), {
+    type: 'bar',
+    data: {
+      labels: daily.map(d => d.date),
+      datasets: [{
+        label: 'Violations',
+        data: daily.map(d => d.count),
+        backgroundColor: '#1976d2',
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderWidth: 1,
+          titleColor: '#0f172a', bodyColor: '#334155', padding: 10
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } },
+        y: {
+          grid: { color: '#f1f5f9' }, ticks: { color: '#64748b', stepSize: 1 },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}
+
+function renderHourly(hourly) {
+  destroyChart('hourly');
+  const labels = Array.from({length: 24}, (_, i) => i + ':00');
+  const data   = Array(24).fill(0);
+  hourly.forEach(h => { data[h.hour] = h.count; });
+
+  charts.hourly = new Chart(document.getElementById('chart-hourly'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Violations',
+        data,
+        backgroundColor: data.map(v => v > 0 ? '#d32f2f' : '#e2e8f0'),
+        borderRadius: 3,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderWidth: 1,
+          titleColor: '#0f172a', bodyColor: '#334155', padding: 10
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 9 }, maxRotation: 0 } },
+        y: { grid: { color: '#f1f5f9' }, ticks: { color: '#64748b', stepSize: 1 }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderFines(dailyFines) {
+  destroyChart('fines');
+  charts.fines = new Chart(document.getElementById('chart-fines'), {
+    type: 'line',
+    data: {
+      labels: dailyFines.map(d => d.date),
+      datasets: [{
+        label: 'Fines (₹)',
+        data: dailyFines.map(d => d.total),
+        borderColor: '#1976d2',
+        backgroundColor: 'rgba(25, 118, 210, 0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#1976d2',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderWidth: 1,
+          titleColor: '#0f172a', bodyColor: '#334155', padding: 10,
+          callbacks: { label: ctx => ` ₹ ${ctx.parsed.y.toLocaleString('en-IN')}` }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#f1f5f9' }, ticks: { color: '#64748b', font: { size: 10 } } },
+        y: {
+          grid: { color: '#f1f5f9' }, beginAtZero: true,
+          ticks: {
+            color: '#64748b',
+            callback: v => '₹' + (v >= 1000 ? (v/1000).toFixed(0) + 'k' : v)
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderPayment(stats) {
+  destroyChart('payment');
+  const paid    = stats.paid    || 0;
+  const pending = stats.pending || 0;
+
+  charts.payment = new Chart(document.getElementById('chart-payment'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Settled (Paid)', 'Outstanding (Pending)'],
+      datasets: [{
+        data: [paid, pending],
+        backgroundColor: ['#2e7d32', '#d32f2f'],
+        borderColor: '#ffffff',
+        borderWidth: 2,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#334155', padding: 14, font: { size: 11, family: 'Inter' }, boxWidth: 10 }
+        },
+        tooltip: {
+          backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderWidth: 1,
+          titleColor: '#0f172a', bodyColor: '#334155', padding: 10,
+          callbacks: { label: ctx => ` ${ctx.parsed} challans` }
+        }
+      }
+    }
+  });
+}
+
+function renderOffenders(plates) {
+  const tbody = document.getElementById('offenders-table');
+  if (!plates || plates.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--muted)">
+      ✓ No repeat offenders recorded in database.
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = plates.map((p, i) => {
+    const violations = p.violations.split('+').map(v => v.trim()).map(v => {
+      const cls = v.includes('HELMET') ? 'badge-danger'
+                : v.includes('WRONG')  ? 'badge-warning'
+                : 'badge-info';
+      return `<span class="badge-sm ${cls}">${v}</span>`;
+    }).join(' ');
+
+    const statusBadge = p.count >= 3
+      ? `<span class="badge-sm badge-danger">HABITUAL (3+)</span>`
+      : p.count >= 2
+      ? `<span class="badge-sm badge-warning">REPEAT (2×)</span>`
+      : `<span class="badge-sm badge-info">SINGLE</span>`;
+
+    return `<tr>
+      <td style="color:var(--muted)">${i + 1}</td>
+      <td class="plate-cell">${p.plate}</td>
+      <td>${p.owner || 'Unknown'}</td>
+      <td style="color:var(--gov-red); font-weight:700;">${p.count}</td>
+      <td>${violations}</td>
+      <td class="fine-cell">₹${(p.total_fine||0).toLocaleString('en-IN')}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+loadAll();
+setInterval(loadAll, 30000);
+</script>
+</body>
+</html>

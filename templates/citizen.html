@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRAFFIX — Digital Traffic/Transport Enforcement Solution</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gov-blue: #1976d2;
+      --gov-dark-blue: #0d47a1;
+      --gov-light-blue: #e3f2fd;
+      --gov-orange: #ff9800;
+      --gov-dark-orange: #f57c00;
+      --gov-red: #d32f2f;
+      --gov-green: #2e7d32;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      --shadow-hover: 0 8px 26px rgba(25, 118, 210, 0.15);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── 1. OFFICIAL TOP HEADER ── */
+    .gov-header {
+      background: #ffffff;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .gov-branding {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .emblem-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .emblem-svg {
+      width: 44px;
+      height: 48px;
+    }
+    .emblem-caption {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #333;
+      margin-top: 1px;
+    }
+    .gov-titles {
+      border-left: 2px solid #ddd;
+      padding-left: 14px;
+    }
+    .gov-main-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: -0.3px;
+    }
+    .gov-sub-title {
+      font-size: 0.82rem;
+      color: var(--gov-blue);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .gov-header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nic-badge {
+      font-size: 0.76rem;
+      color: #555;
+      text-align: right;
+      line-height: 1.3;
+    }
+    .nic-badge strong {
+      color: #111;
+      font-size: 0.85rem;
+    }
+
+    /* ── 2. RED IMPORTANT NOTICE TICKER ── */
+    .notice-bar {
+      background: var(--gov-red);
+      color: #ffffff;
+      padding: 7px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: inset 0 -1px 3px rgba(0,0,0,0.2);
+    }
+    .notice-tag {
+      background: #ffffff;
+      color: var(--gov-red);
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+    .notice-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── 3. BLUE GOVERNMENT NAVIGATION BAR ── */
+    .gov-nav {
+      background: var(--gov-blue);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+    }
+    .nav-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0 14px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.15);
+    }
+    .nav-sep {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.75rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-pay-online {
+      background: linear-gradient(180deg, #ffa726 0%, var(--gov-orange) 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .btn-pay-online:hover {
+      background: var(--gov-dark-orange);
+      transform: translateY(-1px);
+    }
+    .btn-officer {
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.4);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-officer:hover {
+      background: #ffffff;
+      color: var(--gov-blue);
+    }
+
+    /* ── 4. MAIN CONTENT CONTAINER ── */
+    .page-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ── 5. SERVICE ACTION CARDS GRID (EXACTLY MATCHING SCREENSHOT) ── */
+    .services-title-wrap {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .services-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .services-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 18px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 230px;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: #90caf9;
+    }
+    .service-illustration {
+      width: 100%;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .service-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+    .service-card p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* ── 6. QUICK STATUS SEARCH STRIP ── */
+    .search-strip {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .search-heading h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .search-heading p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .search-box-wrap {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      max-width: 520px;
+    }
+    .input-search-plate {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-search-plate:focus {
+      border-color: var(--gov-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+    }
+    .btn-search-submit {
+      background: var(--gov-blue);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-search-submit:hover {
+      background: var(--gov-dark-blue);
+    }
+
+    /* ── 7. STATS STRIP ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      border-top: 3px solid var(--gov-blue);
+    }
+    .stat-card.red-top { border-top-color: var(--gov-red); }
+    .stat-card.orange-top { border-top-color: var(--gov-orange); }
+    .stat-card.green-top { border-top-color: var(--gov-green); }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-family: 'Roboto Mono', monospace;
+      color: #0f172a;
+    }
+    .stat-card.red-top .stat-value { color: var(--gov-red); }
+    .stat-card.orange-top .stat-value { color: var(--gov-dark-orange); }
+    .stat-card.green-top .stat-value { color: var(--gov-green); }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── 8. SECTIONS / TAB SYSTEM ── */
+    .section-tab-bar {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 24px;
+      background: #ffffff;
+      border-radius: 8px 8px 0 0;
+      padding: 0 16px;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 14px 20px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover {
+      color: var(--gov-blue);
+    }
+    .tab-btn.active {
+      color: var(--gov-blue);
+      border-bottom-color: var(--gov-blue);
+    }
+
+    .portal-section { display: none; }
+    .portal-section.active { display: block; }
+
+    /* ── 9. TABLE STYLING ── */
+    .table-container {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .table-toolbar {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .table-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover, .filter-pill.active {
+      background: var(--gov-light-blue);
+      border-color: var(--gov-blue);
+      color: var(--gov-blue);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+    .challan-id-tag {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gov-blue);
+      background: var(--gov-light-blue);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .plate-number-tag {
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #0f172a;
+      letter-spacing: 1px;
+    }
+    .violation-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin: 1px 2px 1px 0;
+      white-space: nowrap;
+    }
+    .v-helmet { background: #ffebee; color: var(--gov-red); border: 1px solid #ffcdd2; }
+    .v-triple { background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; }
+    .v-wrong  { background: #f3e5f5; color: #7b1fa2; border: 1px solid #e1bee7; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .status-paid {
+      background: #e8f5e9;
+      color: var(--gov-green);
+      border: 1px solid #c8e6c9;
+    }
+    .status-pending {
+      background: #fff8e1;
+      color: #f57f17;
+      border: 1px solid #ffecb3;
+    }
+
+    .btn-pay-row {
+      background: var(--gov-orange);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      transition: background 0.15s;
+    }
+    .btn-pay-row:hover { background: var(--gov-dark-orange); }
+
+    .thumb-evidence {
+      width: 54px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .thumb-evidence:hover {
+      transform: scale(1.08);
+      border-color: var(--gov-blue);
+    }
+
+    /* ── 10. HOW IT WORKS / DASHCAM GUIDE BOX ── */
+    .setup-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .setup-header {
+      margin-bottom: 20px;
+    }
+    .setup-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .setup-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .workflow-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) {
+      .workflow-steps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+    }
+    .step-badge {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gov-blue);
+      margin-bottom: 6px;
+    }
+    .step-box h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .step-box p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .violations-rule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .violations-rule-grid { grid-template-columns: 1fr; }
+    }
+    .rule-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .rule-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .rule-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .rule-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── 11. EARN REWARDS SECTION ── */
+    .rewards-banner {
+      background: linear-gradient(135deg, #1565c0 0%, var(--gov-blue) 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 32px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(25, 118, 210, 0.2);
+    }
+    .rewards-banner h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+    .rewards-banner p {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 8px auto 16px;
+    }
+    .big-reward-rate {
+      font-size: 3.4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffeb3b;
+    }
+    .big-reward-rate span {
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ── 12. EVIDENCE MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .evidence-modal {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 620px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-top {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-top h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .btn-close-modal {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      color: #64748b;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-body {
+      padding: 16px;
+      text-align: center;
+    }
+    .modal-img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      max-height: 440px;
+      object-fit: contain;
+      background: #000;
+    }
+
+    /* ── 13. OFFICIAL FOOTER ── */
+    .gov-footer {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 32px 24px;
+      margin-top: 48px;
+      border-top: 4px solid var(--gov-blue);
+      font-size: 0.8rem;
+    }
+    .footer-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: #ffffff; }
+
+    .empty-state-cell {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. OFFICIAL TOP HEADER -->
+  <header class="gov-header">
+    <div class="gov-branding">
+      <div class="emblem-wrapper">
+        <!-- Official Ashoka Lion Pillar Emblem SVG representation -->
+        <svg class="emblem-svg" viewBox="0 0 60 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 4C24 4 19 8 19 14C19 18 21 21 24 23C21 24 17 27 16 31C14 36 17 41 21 44C20 46 19 49 20 52H40C41 49 40 46 39 44C43 41 46 36 44 31C43 27 39 24 36 23C39 21 41 18 41 14C41 8 36 4 30 4Z" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+          <circle cx="30" cy="14" r="4" fill="#d97706"/>
+          <path d="M22 55H38V59H22V55Z" fill="#b45309"/>
+          <path d="M16 61H44V65H16V61Z" fill="#78350f"/>
+          <circle cx="30" cy="57" r="1.5" fill="#ffffff"/>
+        </svg>
+        <span class="emblem-caption">सत्यमेव जयते</span>
+      </div>
+      <div class="gov-titles">
+        <h1 class="gov-main-title">eChallan - Digital Traffic/Transport Enforcement Solution</h1>
+        <p class="gov-sub-title">TRAFFIX — Automated AI Enforcement System | Ministry of Road Transport & Highways</p>
+      </div>
+    </div>
+    <div class="gov-header-right">
+      <div class="nic-badge">
+        Designed & Powered by<br>
+        <strong>TRAFFIX AI Core</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. RED IMPORTANT NOTICE TICKER -->
+  <div class="notice-bar">
+    <span class="notice-tag">Important Notice</span>
+    <span class="notice-text">
+      Please beware of fraudulent websites and unauthorized mobile apps impersonating echallan services. Access our portal only through authentic official channels. AI-based 24x7 automated CCTV & Citizen dashcam enforcement is active.
+    </span>
+  </div>
+
+  <!-- 3. BLUE GOVERNMENT NAVIGATION BAR -->
+  <nav class="gov-nav">
+    <div class="nav-container">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <button class="nav-link active" onclick="showSection('home', this)">Home</button>
+        </li>
+        <li class="nav-sep">|</li>
+        <li class="nav-item">
+          <button class="nav-link" onclick="focusSearch()">Check Challan Status</button>
+        </li>
+        <li class="nav-sep">|</li>
+        <li class="nav-item">
+          <button class="nav-link" onclick="showSection('violations', this)">Live Violations</button>
+        </li>
+        <li class="nav-sep">|</li>
+        <li class="nav-item">
+          <button class="nav-link" onclick="showSection('earn', this)">Dashcam Rewards</button>
+        </li>
+        <li class="nav-sep">|</li>
+        <li class="nav-item">
+          <button class="nav-link" onclick="showSection('how', this)">How It Works</button>
+        </li>
+        <li class="nav-sep">|</li>
+        <li class="nav-item">
+          <a class="nav-link" href="/analytics">Enforcement Analytics</a>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn-pay-online" onclick="focusSearch()">
+          💳 Pay Online
+        </button>
+        <a href="/login" class="btn-officer">
+          🔒 Officer Login
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 4. MAIN PAGE BODY -->
+  <main class="page-container">
+
+    <!-- ── 5. SERVICES GRID (EXACT LAYOUT & VISUAL AESTHETIC FROM OFFICIAL PORTAL SCREENSHOT) ── -->
+    <section class="services-section">
+      <div class="services-title-wrap">
+        <h2 class="services-title">Online Citizen Traffic Services</h2>
+        <p class="services-subtitle">Access instantaneous automated challan settlement, payment verification, and citizen dashcam monitoring</p>
+      </div>
+
+      <div class="services-grid">
+        <!-- Card 1: Check Pending Challan Status -->
+        <div class="service-card" onclick="focusSearch()">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="35" y="15" width="60" height="80" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+              <rect x="45" y="30" width="30" height="4" rx="2" fill="#1976d2"/>
+              <rect x="45" y="42" width="40" height="3" rx="1.5" fill="#90caf9"/>
+              <rect x="45" y="52" width="35" height="3" rx="1.5" fill="#90caf9"/>
+              <rect x="45" y="62" width="25" height="3" rx="1.5" fill="#90caf9"/>
+              <!-- Checkmarks -->
+              <circle cx="50" cy="76" r="3" fill="#2e7d32"/>
+              <circle cx="62" cy="76" r="3" fill="#2e7d32"/>
+              <circle cx="74" cy="76" r="3" fill="#2e7d32"/>
+              <!-- Officer illustration silhouette -->
+              <circle cx="25" cy="40" r="10" fill="#1976d2"/>
+              <path d="M12 75C12 58 18 55 25 55C32 55 38 58 38 75V85H12V75Z" fill="#0d47a1"/>
+              <!-- Magnifying glass -->
+              <circle cx="42" cy="50" r="9" stroke="#0288d1" stroke-width="3" fill="#ffffff" fill-opacity="0.7"/>
+              <line x1="49" y1="57" x2="58" y2="66" stroke="#0288d1" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Check Pending Challan Status</h3>
+            <p>Search by Vehicle Plate Number or Challan ID</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Pay Challan -->
+        <div class="service-card" onclick="focusSearch()">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Smartphone frame -->
+              <rect x="40" y="12" width="55" height="86" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
+              <rect x="45" y="24" width="45" height="40" rx="4" fill="#e3f2fd"/>
+              <text x="67" y="48" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0d47a1" text-anchor="middle">₹ 1,000</text>
+              <rect x="48" y="70" width="39" height="12" rx="3" fill="#ff9800"/>
+              <text x="67" y="79" font-family="Inter, sans-serif" font-weight="700" font-size="8" fill="#ffffff" text-anchor="middle">PAY NOW</text>
+              <!-- Citizen user -->
+              <circle cx="22" cy="36" r="9" fill="#1976d2"/>
+              <path d="M10 70C10 54 16 50 22 50C28 50 34 54 34 70V85H10V70Z" fill="#1565c0"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Pay Challan</h3>
+            <p>Instant Online UPI, NetBanking & Cards Settlement</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Download Challan Print -->
+        <div class="service-card" onclick="showSection('violations', null)">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Printer -->
+              <rect x="25" y="40" width="70" height="38" rx="6" fill="#1976d2"/>
+              <rect x="38" y="18" width="44" height="26" rx="3" fill="#e3f2fd" stroke="#90caf9"/>
+              <path d="M60 22V36M55 31L60 36L65 31" stroke="#1976d2" stroke-width="2" stroke-linecap="round"/>
+              <rect x="36" y="62" width="48" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="42" y1="70" x2="68" y2="70" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="42" y1="76" x2="78" y2="76" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="42" y1="82" x2="62" y2="82" stroke="#94a3b8" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Download Challan Print</h3>
+            <p>Official Computer-Generated PDF Notice</p>
+          </div>
+        </div>
+
+        <!-- Card 4: Download Payment Receipt -->
+        <div class="service-card" onclick="showSection('violations', null)">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Receipt sheet -->
+              <path d="M35 15H85V95L75 90L65 95L55 90L45 95L35 90V15Z" fill="#ffffff" stroke="#1976d2" stroke-width="1.8"/>
+              <circle cx="60" cy="32" r="8" fill="#e8f5e9"/>
+              <path d="M57 32L59 34L64 29" stroke="#2e7d32" stroke-width="2" stroke-linecap="round"/>
+              <line x1="44" y1="48" x2="76" y2="48" stroke="#0f172a" stroke-width="2.5"/>
+              <line x1="44" y1="58" x2="76" y2="58" stroke="#cbd5e1" stroke-width="2"/>
+              <line x1="44" y1="68" x2="76" y2="68" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="44" y="78" width="32" height="6" rx="2" fill="#c8e6c9"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Download Payment Receipt</h3>
+            <p>Digital Tax & Enforcement Fee Receipt</p>
+          </div>
+        </div>
+
+        <!-- Card 5: Live Traffic Violations -->
+        <div class="service-card" onclick="showSection('violations', null)">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="20" width="80" height="55" rx="6" fill="#1e293b"/>
+              <circle cx="35" cy="45" r="8" fill="#ef4444" opacity="0.8"/>
+              <circle cx="60" cy="45" r="8" fill="#f59e0b" opacity="0.8"/>
+              <circle cx="85" cy="45" r="8" fill="#10b981" opacity="0.8"/>
+              <path d="M50 75L60 95L70 75Z" fill="#1e293b"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Live Violations Stream</h3>
+            <p>Real-Time AI Detection & Verification Feed</p>
+          </div>
+        </div>
+
+        <!-- Card 6: Connect Dashcam (Earn 10%) -->
+        <div class="service-card" onclick="showSection('earn', null)">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="25" y="25" width="70" height="45" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+              <circle cx="60" cy="47" r="14" fill="#1976d2"/>
+              <circle cx="60" cy="47" r="7" fill="#ffffff"/>
+              <circle cx="80" cy="35" r="3" fill="#d32f2f"/>
+              <path d="M55 70L45 92H75L65 70Z" fill="#64748b"/>
+              <!-- Coin -->
+              <circle cx="85" cy="80" r="12" fill="#ffc107" stroke="#ff9800" stroke-width="1.5"/>
+              <text x="85" y="84" font-family="Inter" font-size="11" font-weight="900" fill="#ffffff" text-anchor="middle">₹</text>
+            </svg>
+          </div>
+          <div>
+            <h3>Connect Dashcam (Earn 10%)</h3>
+            <p>Monetize Your Car Dashcam on Live Streams</p>
+          </div>
+        </div>
+
+        <!-- Card 7: Dispute / Grievance Redressal -->
+        <div class="service-card" onclick="showSection('how', null)">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="42" r="28" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+              <text x="60" y="52" font-family="Inter" font-size="28" font-weight="900" fill="#1976d2" text-anchor="middle">⚖️</text>
+              <rect x="35" y="80" width="50" height="14" rx="4" fill="#0d47a1"/>
+              <text x="60" y="90" font-family="Inter" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">APPEAL</text>
+            </svg>
+          </div>
+          <div>
+            <h3>Grievance / Dispute</h3>
+            <p>Automated Legal Review under MV Act 1988</p>
+          </div>
+        </div>
+
+        <!-- Card 8: Officer Enforcement Desk -->
+        <div class="service-card" onclick="window.location.href='/login'">
+          <div class="service-illustration">
+            <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M60 16L30 30V55C30 75 43 92 60 98C77 92 90 75 90 55V30L60 16Z" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+              <path d="M60 34L66 48H80L69 57L73 71L60 62L47 71L51 57L40 48H54L60 34Z" fill="#ff9800"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Officer Enforcement Desk</h3>
+            <p>Admin Control, Multi-Cam CCTV & Analytics</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 6. QUICK STATUS SEARCH STRIP ── -->
+    <div class="search-strip" id="searchSection">
+      <div class="search-heading">
+        <h2>🔍 Check Challan Details & Pay Online</h2>
+        <p>Enter your 10-digit vehicle registration number or Challan ID to view pending penalties</p>
+      </div>
+      <div class="search-box-wrap">
+        <input type="text" id="sb" class="input-search-plate" placeholder="e.g. DL01AB1234 or RX000052" oninput="filter()">
+        <button class="btn-search-submit" onclick="filter()">
+          Search Record
+        </button>
+      </div>
+    </div>
+
+    <!-- ── 7. OFFICIAL STATS ROW ── -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="sT">—</div>
+        <div class="stat-label">Total Violations</div>
+      </div>
+      <div class="stat-card red-top">
+        <div class="stat-value" id="sH">—</div>
+        <div class="stat-label">No Helmet</div>
+      </div>
+      <div class="stat-card orange-top">
+        <div class="stat-value" id="sTr">—</div>
+        <div class="stat-label">Triple Riding</div>
+      </div>
+      <div class="stat-card red-top">
+        <div class="stat-value" id="sW">—</div>
+        <div class="stat-label">Wrong Way</div>
+      </div>
+      <div class="stat-card green-top">
+        <div class="stat-value" id="sC">—</div>
+        <div class="stat-label">Fines Collected</div>
+      </div>
+      <div class="stat-card orange-top">
+        <div class="stat-value" id="sI">—</div>
+        <div class="stat-label">Incentive Pool</div>
+      </div>
+    </div>
+
+    <!-- ── 8. SECTION TABS ── -->
+    <div class="section-tab-bar">
+      <button class="tab-btn active" id="tab-violations" onclick="showSection('violations', this)">
+        🚨 Live Violations & Challans
+      </button>
+      <button class="tab-btn" id="tab-earn" onclick="showSection('earn', this)">
+        💰 Dashcam Citizen Rewards (10%)
+      </button>
+      <button class="tab-btn" id="tab-how" onclick="showSection('how', this)">
+        📖 How It Works & MV Act Fines
+      </button>
+    </div>
+
+    <!-- ── SECTION: VIOLATIONS TABLE ── -->
+    <div id="violations" class="portal-section active">
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="table-title">
+            Enforcement Log <span id="vCnt" style="color:var(--text-muted); font-size:0.84rem; font-weight:normal;"></span>
+          </div>
+          <div class="filter-pills">
+            <button class="filter-pill active" onclick="setF('all', this)">All</button>
+            <button class="filter-pill" onclick="setF('NO HELMET', this)">No Helmet</button>
+            <button class="filter-pill" onclick="setF('TRIPLE', this)">Triple Riding</button>
+            <button class="filter-pill" onclick="setF('WRONG WAY', this)">Wrong Way</button>
+          </div>
+        </div>
+        <div id="vt">
+          <div class="empty-state-cell">⏳ Loading live enforcement records...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: EARN REWARDS ── -->
+    <div id="earn" class="portal-section">
+      <div class="rewards-banner">
+        <h2>🏆 Earn While You Drive — Citizen Dashcam Network</h2>
+        <p>Turn your regular daily commute into a safer road mission. Mount an RTSP dashcam in your car, link it to TRAFFIX AI, and receive a direct bank credit for every verified fine collected.</p>
+        <div class="big-reward-rate">10% <span>Direct Incentive</span></div>
+        <div style="font-size:0.85rem; opacity:0.8; margin-top:8px;">Credited instantaneously upon violator payment clearance via Bharat BillPay / Parivahan</div>
+      </div>
+
+      <div class="setup-card">
+        <div class="setup-header">
+          <h2>📊 Incentive Structure by Violation Type</h2>
+          <p>Statutory fines established under the Motor Vehicles (Amendment) Act 1988 & Section Rules</p>
+        </div>
+        <div class="table-container" style="box-shadow:none; margin-bottom:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Traffic Violation</th>
+                <th>MV Act Section</th>
+                <th>Prescribed Fine</th>
+                <th>Citizen Reward (10%)</th>
+                <th>AI Verification Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>No Helmet (Two-Wheeler)</strong></td>
+                <td>Section 129</td>
+                <td>₹ 1,000</td>
+                <td><strong style="color:var(--gov-green);">₹ 100</strong></td>
+                <td>Custom YOLOv8 Model with 20-frame majority temporal voting</td>
+              </tr>
+              <tr>
+                <td><strong>Triple Riding (Overcapacity)</strong></td>
+                <td>Section 128</td>
+                <td>₹ 1,000</td>
+                <td><strong style="color:var(--gov-green);">₹ 100</strong></td>
+                <td>IoU overlap clustering directly above motorcycle bbox</td>
+              </tr>
+              <tr>
+                <td><strong>Dangerous / Wrong-Way Driving</strong></td>
+                <td>Section 184</td>
+                <td>₹ 5,000</td>
+                <td><strong style="color:var(--gov-green);">₹ 500</strong></td>
+                <td>ByteTrack trajectory tracking over 15 consecutive frames</td>
+              </tr>
+              <tr>
+                <td><strong>Repeat Offence (2nd+ Time)</strong></td>
+                <td>Section 177A</td>
+                <td>₹ 2,000 – ₹ 10,000</td>
+                <td><strong style="color:var(--gov-green);">₹ 200 – ₹ 1,000</strong></td>
+                <td>Automated historical lookup across SQLite / Vahan database</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: HOW IT WORKS ── -->
+    <div id="how" class="portal-section">
+      <div class="setup-card">
+        <div class="setup-header">
+          <h2>🚗 Connecting Your Vehicle's Dashcam in 4 Simple Steps</h2>
+          <p>Any commercial dashcam supporting Wi-Fi RTSP output (720p/1080p) is supported without hardware modification.</p>
+        </div>
+
+        <div class="workflow-steps-grid">
+          <div class="step-box">
+            <div class="step-badge">01</div>
+            <h4>Mount Dashcam</h4>
+            <p>Install any standard front-facing dashcam with RTSP streaming support on your windshield.</p>
+          </div>
+          <div class="step-box">
+            <div class="step-badge">02</div>
+            <h4>Obtain Stream URL</h4>
+            <p>From your dashcam smartphone app, copy the RTSP live stream address (e.g., rtsp://192.168.1.10/live).</p>
+          </div>
+          <div class="step-box">
+            <div class="step-badge">03</div>
+            <h4>Register on Portal</h4>
+            <p>Submit your RTSP link to the TRAFFIX enforcement engine. Your camera receives an encrypted identifier.</p>
+          </div>
+          <div class="step-box">
+            <div class="step-badge">04</div>
+            <h4>Drive Automatically</h4>
+            <p>The AI model scans incoming video feeds 24x7. Violations and challan PDFs are generated autonomously.</p>
+          </div>
+        </div>
+
+        <div class="violations-rule-grid">
+          <div class="rule-card">
+            <span class="rule-tag" style="background:#e3f2fd; color:#1565c0;">ANPR Pipeline</span>
+            <h3>Dual-Stage License OCR</h3>
+            <p>97.6% recognition accuracy on high-contrast Indian registration plates using fine-tuned EasyOCR and state-prefix regex normalizers.</p>
+          </div>
+          <div class="rule-card">
+            <span class="rule-tag" style="background:#e8f5e9; color:#2e7d32;">Vahan Integration</span>
+            <h3>Automated Owner Lookup</h3>
+            <p>Instant lookup of vehicle class, registration authority, owner details, and insurance validity via mock Vahan registry.</p>
+          </div>
+          <div class="rule-card">
+            <span class="rule-tag" style="background:#fff3e0; color:#e65100;">Official Notice</span>
+            <h3>Instant Legal Challan PDF</h3>
+            <p>Generates tamper-evident PDF challans with official header, photographic violation evidence, and Parivahan payment QR code.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 12. EVIDENCE POPUP MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="evidence-modal">
+      <div class="modal-top">
+        <h3 id="mT">Photographic Evidence</h3>
+        <button class="btn-close-modal" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="mI" class="modal-img" src="" alt="Violation Photographic Evidence">
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. OFFICIAL GOVERNMENT FOOTER -->
+  <footer class="gov-footer">
+    <div class="footer-container">
+      <div>
+        <strong style="color:#ffffff;">eChallan - TRAFFIX Traffic Enforcement Solution</strong><br>
+        An autonomous AI Intelligent Transportation System designed in compliance with MoRTH standards & Motor Vehicles Act 1988.
+      </div>
+      <div class="footer-links">
+        <a href="/login">Officer Login</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/export">Export Data</a>
+        <a href="#top">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let all = [], activeF = 'all';
+
+    function showSection(id, el) {
+      if (id === 'home') {
+        document.getElementById('violations').classList.add('active');
+        document.getElementById('earn').classList.remove('active');
+        document.getElementById('how').classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      document.querySelectorAll('.portal-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+
+      const btn = document.getElementById('tab-' + id);
+      if (btn) btn.classList.add('active');
+
+      if (id === 'violations' && !all.length) {
+        loadV();
+      }
+
+      // Smooth scroll down to tab view
+      const tabHeader = document.querySelector('.section-tab-bar');
+      if (tabHeader && el) {
+        tabHeader.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function focusSearch() {
+      showSection('violations', null);
+      const searchBox = document.getElementById('sb');
+      if (searchBox) {
+        searchBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        searchBox.focus();
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const d = await (await fetch('/citizen/stats')).json();
+        document.getElementById('sT').textContent  = d.total_violations || 0;
+        document.getElementById('sH').textContent  = d.no_helmet || 0;
+        document.getElementById('sTr').textContent = d.triple_riding || 0;
+        document.getElementById('sW').textContent  = d.wrong_way || 0;
+        document.getElementById('sC').textContent  = '₹' + (d.fines_collected || 0).toLocaleString('en-IN');
+        document.getElementById('sI').textContent  = '₹' + (d.incentive_pool || 0).toLocaleString('en-IN');
+      } catch(e) {
+        console.warn('Could not load stats', e);
+      }
+    }
+
+    async function loadV() {
+      const container = document.getElementById('vt');
+      container.innerHTML = '<div class="empty-state-cell">⏳ Loading live records...</div>';
+      try {
+        all = await (await fetch('/citizen/violations')).json();
+        render(all);
+      } catch(e) {
+        container.innerHTML = '<div class="empty-state-cell">⚠️ Could not load violations log.</div>';
+      }
+    }
+
+    function render(data) {
+      const container = document.getElementById('vt');
+      if (!data || !data.length) {
+        container.innerHTML = '<div class="empty-state-cell">✅ No active traffic violations recorded in the system.</div>';
+        document.getElementById('vCnt').textContent = '';
+        return;
+      }
+
+      document.getElementById('vCnt').textContent = `(${data.length} records found)`;
+      const rows = data.map(v => {
+        const badges = v.violation.split('+').map(s => {
+          s = s.trim();
+          let cls = 'v-wrong';
+          if (s.includes('HELMET')) cls = 'v-helmet';
+          else if (s.includes('TRIPLE')) cls = 'v-triple';
+          return `<span class="violation-pill ${cls}">${s}</span>`;
+        }).join('');
+
+        const thumb = v.screenshot
+          ? `<img class="thumb-evidence" src="/static/screenshots/${v.screenshot}" alt="Evidence" onclick="openM('${v.screenshot}','${v.challan}')" title="Click to view full photo">`
+          : '<span style="color:#94a3b8">—</span>';
+
+        const statusHtml = v.paid
+          ? '<span class="status-badge status-paid">✓ Paid</span>'
+          : `<span class="status-badge status-pending">⏳ Pending</span>
+             <a href="https://echallan.parivahan.gov.in" target="_blank" class="btn-pay-row">Pay ₹${(v.fine||0).toLocaleString('en-IN')}</a>`;
+
+        return `<tr>
+          <td><span class="challan-id-tag">${v.challan}</span></td>
+          <td style="color:#64748b; font-size:0.78rem; white-space:nowrap;">${v.timestamp}</td>
+          <td>${badges}</td>
+          <td><span class="plate-number-tag">${v.plate || 'UNREADABLE'}</span></td>
+          <td style="font-weight:700; color:#0f172a;">₹${(v.fine || 0).toLocaleString('en-IN')}</td>
+          <td>${statusHtml}</td>
+          <td style="text-align:center;">${thumb}</td>
+        </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Challan ID</th>
+                <th>Time of Detection</th>
+                <th>Offence Details</th>
+                <th>Vehicle Reg Number</th>
+                <th>Statutory Fine</th>
+                <th>Payment Status</th>
+                <th style="text-align:center;">Evidence Photo</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function setF(f, el) {
+      activeF = f;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      filter();
+    }
+
+    function filter() {
+      const q = (document.getElementById('sb').value || '').trim().toLowerCase();
+      render(all.filter(v => {
+        const matchesFilter = activeF === 'all' || v.violation.includes(activeF);
+        const matchesQuery  = !q ||
+          (v.plate && v.plate.toLowerCase().includes(q)) ||
+          (v.challan && v.challan.toLowerCase().includes(q)) ||
+          (v.camera && v.camera.toLowerCase().includes(q));
+        return matchesFilter && matchesQuery;
+      }));
+    }
+
+    function openM(s, c) {
+      document.getElementById('mT').textContent = `Photographic Evidence — Challan #${c}`;
+      document.getElementById('mI').src = `/static/screenshots/${s}`;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    // Initialize
+    loadStats();
+    loadV();
+    setInterval(loadStats, 20000);
+  </script>
+</body>
+</html>
